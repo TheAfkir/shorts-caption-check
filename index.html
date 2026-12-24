@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Shorts Caption Check · Untertitel prüfen</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172624;--muted:#54635e;--line:#d5ddd8;--green:#00694e;--paper:#f5f6f1;--lime:#d4fc86}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main,header{width:min(1140px,92%);margin:auto}
+header,.row,.tools,button{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid var(--line);font-size:16px;letter-spacing:-.4px}
+.brand{display:flex;align-items:center;gap:10px}
+svg{display:block;flex-shrink:0}
+small,footer,summary,p,.note{color:var(--muted);font-size:14px}
+small{display:flex;align-items:center;gap:7px;letter-spacing:0}
+small::before{content:'';width:8px;height:8px;border-radius:50%;background:#168053}
+h1{font-size:clamp(34px,4.2vw,56px);letter-spacing:-.055em;line-height:1.04;margin:36px 0 12px}
+h2{font-size:19px;letter-spacing:-.5px;margin:0}
+p{margin:0 0 24px;font-size:16px}
+.grid{display:grid;grid-template-columns:1.02fr 1fr;gap:20px;align-items:start}
+section{min-width:0;background:white;border-radius:20px;border:1px solid var(--line);padding:22px}
+.tools{flex-wrap:wrap}
+button,input,textarea{font:inherit;color:inherit}
+button,summary{cursor:pointer;font-weight:600}
+button{border:1px solid var(--line);background:#fff;font-size:14px;border-radius:10px;padding:10px 13px;justify-content:center;min-height:43px}
+button:disabled{opacity:.5;cursor:default}
+button:hover:enabled{background:#eff4ed}
+button.primary{color:white;background:var(--ink);border-color:var(--ink)}
+button.primary:hover{background:var(--green)}
+:focus-visible{outline:3px solid #269872;outline-offset:3px}
+#filename{font:13px ui-monospace,monospace;color:var(--green);overflow-wrap:anywhere;margin:16px 0 9px}
+textarea{width:100%;border:1px solid var(--line);resize:vertical;min-height:170px;height:320px;background:#fafbf8;padding:14px;line-height:1.6;border-radius:12px;font:14px/1.65 ui-monospace,monospace}
+#editor.drag textarea{border:2px dashed var(--green)}
+#alert{color:#982d21}
+#save,#reset{background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+#save{color:var(--green)}
+summary{padding-top:14px;border-top:1px solid var(--line)}
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+label{font-size:13px;color:var(--muted)}
+input[type=number]{display:block;border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%;margin-top:4px;font-size:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--ink);color:white;border-radius:13px;padding:15px 4px;margin:16px 0}
+.stats div{padding:0 12px;min-width:0;border-right:1px solid #465554}
+.stats div:last-child{border:0}
+.stats b{display:block;font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.stats span{font-size:13px;color:#d4dedb}
+#warnings{color:#ffe19b}#errors{color:#ffb6a8}#cues{color:var(--lime)}
+#issues{max-height:430px;overflow:auto;margin-top:9px}
+.finding{display:grid;grid-template-columns:auto 1fr;border:0;border-top:1px solid #e6ebe7;border-radius:0;text-align:left;width:100%;padding:14px 0;gap:12px;align-items:start;justify-content:start}
+.finding span{font-weight:400;font-size:14px;overflow-wrap:anywhere}
+.finding strong{display:block;margin-bottom:3px;font-size:15px}
+.finding .line{color:#73450b;background:#fff0cd;font-size:12px;font-weight:650;min-width:60px;text-align:center;padding:5px;border-radius:6px}
+.finding.error .line{color:#982d21;background:#ffded7}
+#status{margin:4px 0;line-height:1.45}
+footer{padding:18px 0 36px}
+@media(max-width:820px){.grid{grid-template-columns:100%}textarea{height:210px;font-size:16px}section{padding:16px}h1{margin-top:25px}header{font-size:14px}small{font-size:12px}#issues{max-height:none}.stats div{padding:0 9px}.stats span{font-size:12px}}
+@media(max-width:440px){header{padding:15px 0}section>.row{flex-wrap:wrap}.tools{gap:7px}button{padding:9px 10px}.brand{gap:6px}small{font-size:11px;gap:4px}.stats b{font-size:23px}.stats div{padding:0 6px}}
+</style>
+</head>
+<body>
+<header>
+<strong class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#172624"/><path d="M7 18h6m-6 5h10M15 13l4 4 7-9" stroke="#d4fc86" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Shorts Caption Check</strong>
+<small>Nur auf diesem Gerät</small>
+</header>
+<main>
+<h1>Untertitel prüfen</h1>
+<p>Öffne eine SRT-, VTT- oder ASS-Datei oder füge den Text ein. Die Prüfung läuft beim Bearbeiten.</p>
+<div class="grid">
+<section id="editor">
+  <div class="row"><h2><label for="source" style="font:inherit;color:inherit">Quelle</label></h2>
+  <div class="tools">
+    <input id="file" type="file" accept=".srt,.vtt,.ass,.txt" hidden>
+    <button id="open" class="primary"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12V2M5 6l4-4 4 4M2 12v4h14v-4"/></svg>Datei öffnen</button>
+    <button id="demo">Beispiel</button>
+  </div></div>
+  <div id="filename">SRT · VTT · ASS</div>
+  <div role="alert" id="alert"></div>
+  <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Untertitel hier einfügen oder Datei hierher ziehen …"></textarea>
+  <div class="row"><button id="save" disabled>Text herunterladen</button><button id="reset" disabled>Leeren</button></div>
+  <details><summary>Grenzwerte anpassen</summary>
+    <div class="limits">
+      <label>Zeichen pro Sekunde<input type="number" id="speed" min="1" max="200" value="18"></label>
+      <label>Zeichen pro Zeile<input type="number" id="width" min="1" max="500" value="28"></label>
+      <label>Zeilen pro Untertitel<input type="number" id="lines" min="1" max="20" value="2"></label>
+      <label>Mindestdauer in ms<input type="number" id="minMs" min="1" max="60000" value="700"></label>
+    </div>
+  </details>
+</section>
+<section>
+  <div class="row"><h2>Prüfbericht</h2><button id="json" disabled>JSON speichern</button></div>
+  <div class="stats" aria-live="polite" aria-atomic="true">
+    <div><b id="cues">0</b><span>Untertitel</span></div>
+    <div><b id="errors">0</b><span>Fehler</span></div>
+    <div><b id="warnings">0</b><span>Hinweise</span></div>
+  </div>
+  <div class="note" id="status" role="status"></div><div id="issues"></div>
+</section>
+</div>
+<footer>Die Grenzwerte sind Vorschläge für kurze Videos. Überlappungen können bei mehreren Sprechern beabsichtigt sein.</footer>
+</main>
+<script src="captions.js"></script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const source = byId('source');
+const sample = [
+  '1','00:00:00,000 --> 00:00:02,600','Wie findet man den Norden?','',
+  '2','00:00:02,400 --> 00:00:03,600','Ein Blick auf die Sterne genügt.','',
+  '3','00:00:03,800 --> 00:00:06,400','Siehst du den Polarstern?',''
+].join('\n');
+let report, filename = '', dirty = false, revision = 0;
+const messages = {
+  timing: () => ['Zeitangabe prüfen','Kontrolliere die Start- und Endzeit sowie den Pfeil dazwischen.'],
+  duration: () => ['Ungültige Dauer','Die Endzeit muss nach der Startzeit liegen.'],
+  empty: () => ['Text fehlt','Ergänze den Untertitel oder entferne den leeren Block.'],
+  separator: () => ['Leerzeile fehlt','Trenne die Untertitelblöcke mit einer Leerzeile.'],
+  dialogue: () => ['ASS-Felder prüfen','Prüfe die Formatzeile und setze das Textfeld ans Ende.'],
+  no_cues: () => ['Keine Untertitel erkannt','Prüfe das Format und die Zeitangaben.'],
+  order: () => ['Reihenfolge prüfen','Die Startzeit liegt vor der des vorherigen Untertitels.'],
+  short: i => ['Zu kurz sichtbar',i.value+' ms angezeigt. Plane mindestens '+i.limit+' ms ein.'],
+  speed: i => ['Zu schnell',String(i.value).replace('.',',')+' statt höchstens '+i.limit+' Zeichen pro Sekunde. Kürze den Text oder verlängere die Anzeige.'],
+  lines: i => ['Zu viele Zeilen',i.value+' Zeilen erkannt. Verteile den Text auf Blöcke mit bis zu '+i.limit+' Zeilen.'],
+  width: i => ['Zeile zu lang',i.value+' Zeichen in einer Zeile. Brich sie bei höchstens '+i.limit+' Zeichen um.'],
+  overlap: i => ['Überschneidung',i.ms+' ms gleichzeitig mit dem Untertitel aus Zeile '+i.otherLine+'.']
+};
+function jump(line) {
+  const rows = source.value.split('\n');
+  const start = line === 1 ? 0 : rows.slice(0,line-1).join('\n').length + 1;
+  source.focus();
+  source.setSelectionRange(start, start + rows[line-1].length);
+  source.scrollIntoView({block:'center'});
+}
+function render() {
+  const opts = {};
+  let bad = false;
+  for (const key of Object.keys(CaptionCheck.defaults)) {
+    const field = byId(key);
+    opts[key] = field.valueAsNumber;
+    if (!field.validity.valid || !Number.isInteger(opts[key])) bad = true;
+  }
+  report = source.value.trim() && !bad ? CaptionCheck.check(source.value,opts) : null;
+  const issues = report ? report.issues : [];
+  const errors = issues.filter(i => i.severity === 'error').length;
+  byId('cues').textContent = report ? report.cues.length : 0;
+  byId('errors').textContent = errors;
+  byId('warnings').textContent = issues.length - errors;
+  byId('filename').textContent = filename || (report ? report.format+' · Eingefügter Text' : 'SRT · VTT · ASS');
+  byId('json').disabled = !report;
+  byId('reset').disabled = !source.value;
+  byId('save').disabled = !report;
+  byId('status').textContent = bad ? 'Bitte gib gültige Grenzwerte ein.' : !report ?
+    'Lade das Beispiel, um die Prüfung auszuprobieren.' : !issues.length ?
+    'Alles geprüft. Keine Auffälligkeiten gefunden.' :
+    'Tippe auf einen Eintrag, um zur Zeile zu springen.' + (issues.length>150 ? ' Die ersten 150 Einträge sind sichtbar. Der JSON-Bericht enthält alle.' : '');
+  const box = byId('issues');
+  box.replaceChildren();
+  for (const issue of issues.slice(0,150)) {
+    const [title, detail] = messages[issue.code](issue);
+    const item = document.createElement('button');
+    item.className = 'finding ' + issue.severity;
+    const line = document.createElement('span'), text = document.createElement('span');
+    const strong = document.createElement('strong');
+    line.className = 'line';
+    line.textContent = 'Z. '+issue.line;
+    strong.textContent = title;
+    text.append(strong, detail);
+    item.append(line, text);
+    item.onclick = () => jump(issue.line);
+    box.append(item);
+  }
+}
+function replace(text,name) {
+  if (dirty && source.value && !confirm('Ungespeicherte Änderungen verwerfen?')) return;
+  revision++;
+  source.value = text;
+  source.scrollTop = 0;
+  filename = name;
+  dirty = false;
+  byId('alert').textContent = '';
+  render();
+}
+async function load(file) {
+  if (!file) return;
+  const token = ++revision;
+  if (file.size > 2000000) {
+    byId('alert').textContent = 'Wähle eine Untertiteldatei bis 2 MB.';
+    return;
+  }
+  try {
+    const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if (text.includes('\0')) throw new Error();
+    if (token === revision) replace(text,file.name);
+  } catch {
+    if (token === revision) byId('alert').textContent = 'Datei nicht lesbar. Bitte als UTF-8-Text speichern.';
+  }
+}
+function download(text, suffix) {
+  const link = document.createElement('a');
+  const uri = URL.createObjectURL(new Blob([text],{type: suffix === '.json' ? 'application/json' : 'text/plain;charset=utf-8'}));
+  link.href = uri;
+  link.download = (filename.replace(/\.[^.]+$/, '') || 'untertitel') + suffix;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(uri),30000);
+}
+byId('demo').onclick = () => replace(sample,'Beispiel.srt');
+byId('open').onclick = () => byId('file').click();
+byId('file').onchange = e => { load(e.target.files[0]); e.target.value = ''; };
+byId('reset').onclick = () => replace('','');
+byId('json').onclick = () => download(JSON.stringify(report,null,2),'.json');
+byId('save').onclick = () => download(source.value, '-edit.'+report.format.toLowerCase());
+source.oninput = () => { dirty = true; revision++; byId('alert').textContent = ''; render(); };
+document.querySelector('.limits').oninput = render;
+for (const event of ['dragover','dragleave','drop']) {
+  byId('editor').addEventListener(event,e => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    byId('editor').classList.toggle('drag', event === 'dragover');
+    if (event === 'drop') load(e.dataTransfer.files[0]);
+  });
+}
+render();
+</script>
+</body>
+</html>
